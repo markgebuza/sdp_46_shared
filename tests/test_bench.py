@@ -5,9 +5,10 @@ from bench.metrics import QUANTILES, coverage, crps, gmean, mase, seasonal_error
 from bench.transforms import (
     cap_to_history,
     clip_nonneg,
-    flip_average,
     hampel_clip,
     impute_linear,
+    is_integer_valued,
+    median_ensemble,
     round_counts,
     scale_spread,
     sort_quantiles,
@@ -73,6 +74,12 @@ def test_hampel_replaces_spike_but_keeps_intermittent_zeros():
     np.testing.assert_array_equal(hampel_clip(sparse, season=1), sparse)
 
 
+def test_is_integer_valued_does_not_scale_tolerance_with_magnitude():
+    assert not is_integer_valued(np.array([52341.7, 60000.2]))
+    assert is_integer_valued(np.array([52341.0, 3.0, np.nan]))
+    assert not is_integer_valued(np.array([1.5]))
+
+
 def test_postprocessing_ops():
     q = np.array([[[-1.0, 0.4, 0.2, 1.6, 2.0, 2.5, 3.0, 3.0, 4.0]]])
     assert (np.diff(sort_quantiles(q), axis=-1) >= 0).all()
@@ -82,6 +89,6 @@ def test_postprocessing_ops():
     np.testing.assert_allclose(scale_spread(q, 0.0), np.full_like(q, 2.0))
 
 
-def test_flip_average_is_identity_for_symmetric_model():
-    q = np.sort(np.random.default_rng(0).normal(size=(2, 3, 9)), axis=-1)
-    np.testing.assert_allclose(flip_average(q, -q[..., ::-1]), q)
+def test_median_ensemble_takes_per_quantile_median_across_models():
+    a, b, c = np.zeros((1, 2, 9)), np.ones((1, 2, 9)), np.full((1, 2, 9), 10.0)
+    np.testing.assert_array_equal(median_ensemble([c, a, b]), b)

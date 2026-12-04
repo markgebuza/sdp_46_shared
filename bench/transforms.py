@@ -32,7 +32,7 @@ def can_log(x: np.ndarray) -> bool:
 
 def is_integer_valued(x: np.ndarray) -> bool:
     finite = x[np.isfinite(x)]
-    return finite.size > 0 and np.allclose(finite, np.round(finite))
+    return finite.size > 0 and np.allclose(finite, np.round(finite), rtol=0)
 
 
 def sort_quantiles(q: np.ndarray) -> np.ndarray:
@@ -58,6 +58,32 @@ def scale_spread(q: np.ndarray, factor: float, median: int = 4) -> np.ndarray:
     return mid + factor * (q - mid)
 
 
-def flip_average(q: np.ndarray, q_neg: np.ndarray) -> np.ndarray:
-    """Average a forecast of x with the negated forecast of -x (quantile a of -Y is -quantile 1-a of Y)."""
-    return 0.5 * (q - q_neg[..., ::-1])
+def median_ensemble(qs: list[np.ndarray]) -> np.ndarray:
+    """Per-quantile median across models' (n, H, 9) forecasts."""
+    return np.median(np.stack(qs), axis=0)
+
+
+def boxcox(x: np.ndarray, lam: float) -> np.ndarray:
+    return np.log(x) if lam == 0 else (x**lam - 1) / lam
+
+
+def inv_boxcox(y: np.ndarray, lam: float) -> np.ndarray:
+    """Values below the transform's range (lam * y + 1 < 0) map to 0, the bottom of the original scale."""
+    if lam == 0:
+        return np.exp(y)
+    return np.maximum(lam * y + 1, 0.0) ** (1 / lam)
+
+
+def undifference(dq: np.ndarray, history: np.ndarray, lag: int) -> np.ndarray:
+    """Levels (horizon, 9) from quantile forecasts of lag-differences, quantile by quantile.
+
+    Adding quantiles is exact for the median only; the bands assume the differences move together,
+    so intervals come out wider than the true sum's.
+    """
+    tail = pd.Series(history[-lag:]).ffill().to_numpy()
+    if np.isnan(tail).any():
+        tail = np.where(np.isnan(tail), pd.Series(history).ffill().fillna(0.0).to_numpy()[-1], tail)
+    out = np.empty_like(dq)
+    for h in range(len(dq)):
+        out[h] = (tail[h] if h < lag else out[h - lag]) + dq[h]
+    return out

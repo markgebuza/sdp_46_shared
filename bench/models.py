@@ -1,4 +1,7 @@
-"""Uniform wrappers: predict(contexts, horizon) -> float array (n, horizon, 9) of quantiles 0.1..0.9.
+"""Uniform wrappers: predict(contexts, horizon, **params) -> float array (n, horizon, 9) of quantiles 0.1..0.9.
+
+params are a pipeline's inference parameters, passed to the library's own predict call and
+overriding the defaults below.
 
 "Raw" means each library's own inference path with its optional extras switched off; NaNs in the
 context are passed through and handled by whatever the model does natively.
@@ -24,15 +27,16 @@ class Chronos2:
 
         self.pipe = Chronos2Pipeline.from_pretrained(self.checkpoint, device_map="cpu")
 
-    def predict(self, contexts: list[np.ndarray], horizon: int) -> np.ndarray:
+    def predict(self, contexts: list[np.ndarray], horizon: int, **params) -> np.ndarray:
         inputs = [torch.tensor(c, dtype=torch.float32) for c in contexts]
-        q, _ = self.pipe.predict_quantiles(inputs, prediction_length=horizon, batch_size=BATCH)
+        q, _ = self.pipe.predict_quantiles(inputs, prediction_length=horizon, **{"batch_size": BATCH, **params})
         return np.stack([x[0].numpy() for x in q])
 
 
 class TimesFM3:
     name = "TimesFM-3.0"
     checkpoint = "google/timesfm-3.0-pytorch"
+    defaults = dict(use_symmetric_averaging=False, make_positive=False, sort_quantiles=False)
 
     def __init__(self):
         from timesfm3 import ModelConfig, TimesFM3Forecaster
@@ -41,7 +45,7 @@ class TimesFM3:
             ModelConfig(checkpoint_path=self.checkpoint, per_core_batch_size=BATCH, device="cpu")
         )
 
-    def predict(self, contexts: list[np.ndarray], horizon: int) -> np.ndarray:
+    def predict(self, contexts: list[np.ndarray], horizon: int, **params) -> np.ndarray:
         out = np.empty((len(contexts), horizon, 9))
         order = np.argsort([len(c) for c in contexts], kind="stable")
         for idx in _batches(order):
@@ -49,9 +53,7 @@ class TimesFM3:
                 [contexts[i].astype(np.float32) for i in idx],
                 horizon=horizon,
                 return_quantiles=True,
-                use_symmetric_averaging=False,
-                make_positive=False,
-                sort_quantiles=False,
+                **{**self.defaults, **params},
             )
             for i, r in zip(idx, res):
                 out[i] = r.quantiles
@@ -61,6 +63,7 @@ class TimesFM3:
 class Toto2:
     name = "Toto-2.0"
     checkpoint = "Datadog/Toto-2.0-313m"
+    defaults = dict(decode_block_size=768, has_missing_values=True, scaler_fallback_min_obs=8)
 
     def __init__(self):
         from toto2 import Toto2Model
@@ -70,7 +73,7 @@ class Toto2:
         self.patch = self.model.config.patch_size
         self.ffill = ffill_imputation
 
-    def predict(self, contexts: list[np.ndarray], horizon: int) -> np.ndarray:
+    def predict(self, contexts: list[np.ndarray], horizon: int, **params) -> np.ndarray:
         out = np.empty((len(contexts), horizon, 9))
         order = np.argsort([len(c) for c in contexts], kind="stable")
         for idx in _batches(order):
@@ -91,9 +94,7 @@ class Toto2:
                         "series_ids": torch.zeros(len(idx), 1, dtype=torch.long),
                     },
                     horizon=horizon,
-                    decode_block_size=768,
-                    has_missing_values=True,
-                    scaler_fallback_min_obs=8,
+                    **{**self.defaults, **params},
                 )
             out[idx] = q[:, :, 0, :horizon].permute(1, 2, 0).numpy()
         return out
