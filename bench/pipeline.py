@@ -9,6 +9,7 @@ JSON form (steps are a name or {"name": ..., **params}):
     {"model": "TimesFM-3.0", "ctx": 2048, "pre": ["impute"], "params": {"use_symmetric_averaging": true},
      "post": ["sort", {"name": "cap", "factor": 10}]}
     {"ensemble": "median", "members": [{"model": "Chronos-2"}, {"model": "Toto-2.0"}], "post": ["clip0"]}
+    {"ensemble": "mean", "members": [...], "weights": [0.7, 0.3]}  (weights: mean only, normalised to sum 1)
 """
 
 from dataclasses import dataclass, replace
@@ -149,6 +150,7 @@ class Ensemble:
     members: tuple
     combine: str = "median"
     post: tuple = ()
+    weights: tuple = ()
 
     def __post_init__(self):
         if self.combine not in COMBINE:
@@ -156,6 +158,11 @@ class Ensemble:
         if not self.members:
             raise ValueError("an ensemble needs at least one member")
         object.__setattr__(self, "members", tuple(self.members))
+        if len(self.weights):
+            w = np.asarray(self.weights, dtype=float)
+            if self.combine != "mean" or len(w) != len(self.members) or (w < 0).any() or not w.sum() > 0:
+                raise ValueError("weights need combine='mean', one non-negative weight per member and a positive sum")
+            object.__setattr__(self, "weights", tuple(float(x) for x in w / w.sum()))
         object.__setattr__(self, "post", tuple(_step(s, POST_STEPS) for s in self.post))
 
     def runs(self) -> set[Pipeline]:
@@ -167,13 +174,15 @@ Spec = Union[Pipeline, Ensemble]
 
 def from_json(d: dict) -> Spec:
     if "ensemble" in d:
-        return Ensemble([from_json(m) for m in d["members"]], d["ensemble"], d.get("post", ()))
+        return Ensemble([from_json(m) for m in d["members"]], d["ensemble"], d.get("post", ()), d.get("weights", ()))
     return Pipeline(d["model"], d.get("ctx", RAW_CTX), d.get("pre", ()), d.get("params", {}), d.get("post", ()))
 
 
 def to_json(spec: Spec) -> dict:
     if isinstance(spec, Ensemble):
         out = {"ensemble": spec.combine, "members": [to_json(m) for m in spec.members]}
+        if spec.weights:
+            out["weights"] = list(spec.weights)
     else:
         out = {"model": spec.model, "ctx": spec.ctx, "pre": [_step_json(s) for s in spec.pre],
                "params": dict(spec.params)}
@@ -272,7 +281,8 @@ def _post(spec: Spec, q: np.ndarray, ds: Dataset, split: str) -> np.ndarray:
 def forecast(spec: Spec, ds: Dataset, split: str = "test") -> np.ndarray:
     """Quantile forecasts (n_tasks, horizon, 9) of a spec on a dataset's test or val tasks, from the cache."""
     if isinstance(spec, Ensemble):
-        q = COMBINE[spec.combine]([forecast(m, ds, split) for m in spec.members])
+        qs = [forecast(m, ds, split) for m in spec.members]
+        q = np.tensordot(spec.weights, np.stack(qs), axes=1) if spec.weights else COMBINE[spec.combine](qs)
     else:
         q = load_run(spec, ds, split)
     return _post(spec, q, ds, split)

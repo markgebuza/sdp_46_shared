@@ -43,6 +43,10 @@ def test_json_round_trip_and_step_forms():
         {"model": "A", "ctx": 0},
         {"ensemble": "max", "members": [{"model": "A"}]},
         {"ensemble": "median", "members": []},
+        {"ensemble": "median", "members": [{"model": "A"}, {"model": "B"}], "weights": [1, 1]},
+        {"ensemble": "mean", "members": [{"model": "A"}, {"model": "B"}], "weights": [1]},
+        {"ensemble": "mean", "members": [{"model": "A"}, {"model": "B"}], "weights": [1, -1]},
+        {"ensemble": "mean", "members": [{"model": "A"}, {"model": "B"}], "weights": [0, 0]},
     ],
 )
 def test_invalid_specs_are_rejected(spec):
@@ -109,6 +113,17 @@ def test_median_ensemble_of_pipelines(cached):
     spec = Ensemble([Pipeline("M"), Pipeline("M", post=["sort"]), Pipeline("M", pre=["negate"])])
     expected = np.median(np.stack([raw, sort_quantiles(raw), neg]), axis=0)
     np.testing.assert_array_equal(pl.forecast(spec, ds), expected)
+
+
+def test_weighted_ensemble_normalises_weights_and_round_trips(cached):
+    ds, raw, _, neg = cached
+    spec = Ensemble([Pipeline("M"), Pipeline("M", pre=["negate"])], "mean", weights=[3, 1])
+    assert spec.weights == (0.75, 0.25)
+    assert Ensemble(spec.members, "mean", weights=np.array([3.0, 1.0])) == spec
+    np.testing.assert_allclose(pl.forecast(spec, ds), 0.75 * raw + 0.25 * neg)
+    assert from_json(json.loads(json.dumps(to_json(spec)))) == spec
+    equal = Ensemble([Pipeline("M"), Pipeline("M", pre=["negate"])], "mean", weights=[1, 1])
+    np.testing.assert_allclose(pl.forecast(equal, ds), pl.forecast(PRESETS["flip"]("M"), ds))
 
 
 def test_missing_cache_names_the_run_to_compute(cached):

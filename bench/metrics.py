@@ -56,3 +56,16 @@ def gmean(values) -> float:
     values = np.asarray(values, dtype=float)
     values = values[~np.isnan(values) & (values > 0)]
     return float(np.exp(np.log(values).mean())) if values.size else np.nan
+
+
+def paired_bootstrap(a, b, n: int = 10_000, seed: int = 0) -> tuple[float, float, float]:
+    """Percent change of gmean(a) vs gmean(b) over paired per-dataset scores, with a 95% bootstrap interval
+    from resampling datasets. Pairs with a non-finite or non-positive score are dropped."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    ok = np.isfinite(a) & np.isfinite(b) & (a > 0) & (b > 0)
+    d = np.log(a[ok]) - np.log(b[ok])
+    if d.size == 0:
+        return np.nan, np.nan, np.nan
+    idx = np.random.default_rng(seed).integers(0, d.size, (n, d.size))
+    lo, hi = np.percentile(d[idx].mean(axis=1), [2.5, 97.5])
+    return tuple(float(100 * np.expm1(x)) for x in (d.mean(), lo, hi))
