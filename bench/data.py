@@ -14,13 +14,14 @@ PRED_LEN = {"M": 12, "W": 8, "D": 30, "H": 48}
 TEST_SPLIT = 0.1
 MAX_WINDOWS = 20
 MAX_TASKS = 600
-VAL_WINDOW = -1
+VAL_WINDOWS = 3  # backtest windows: the last VAL_WINDOWS horizons before the test region
+MAX_VAL_SERIES = 50
 
 
 @dataclass(frozen=True)
 class Task:
     series: int
-    window: int  # VAL_WINDOW for the calibration window that precedes the test region
+    window: int  # -k for the k-th validation window before the test region
     start: int  # index of the first forecast step
 
 
@@ -76,9 +77,19 @@ def load_dataset(name: str, max_tasks: int = MAX_TASKS, seed: int = 0) -> Datase
         keep = np.sort(np.random.default_rng(seed).choice(len(all_tasks), max_tasks, replace=False))
         all_tasks = [all_tasks[k] for k in keep]
     ds.tasks = all_tasks
-
-    for i in sorted({t.series for t in all_tasks}):
-        start = len(series[i]) - (windows + 1) * horizon
-        if start >= horizon and np.isfinite(series[i][:start]).any():
-            ds.val_tasks.append(Task(i, VAL_WINDOW, start))
+    ds.val_tasks = val_tasks(series, all_tasks, windows, horizon, seed)
     return ds
+
+
+def val_tasks(series: list[np.ndarray], tasks: list[Task], windows: int, horizon: int, seed: int = 0) -> list[Task]:
+    """Validation windows -1..-VAL_WINDOWS on up to MAX_VAL_SERIES of the tested series, all before the test region."""
+    ids = sorted({t.series for t in tasks})
+    if len(ids) > MAX_VAL_SERIES:
+        ids = sorted(np.random.default_rng(seed).choice(ids, MAX_VAL_SERIES, replace=False).tolist())
+    out = []
+    for k in range(1, VAL_WINDOWS + 1):
+        for i in ids:
+            start = len(series[i]) - (windows + k) * horizon
+            if start >= horizon and np.isfinite(series[i][:start]).any():
+                out.append(Task(i, -k, start))
+    return out

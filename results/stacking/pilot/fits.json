@@ -1,0 +1,181 @@
+{
+  "context": 2048,
+  "penalty": 0.05,
+  "quantiles": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "fits": {
+    "ett1_D": {
+      "status": "fitted",
+      "observations": 630,
+      "validation_tasks": 21,
+      "test_tasks": 21,
+      "mean_val_crps": 0.279509578409337,
+      "stack_val_crps": 0.27588598300166184,
+      "fit_seconds": 0.028396100009558722,
+      "spec": {
+        "ensemble": "mean",
+        "members": [
+          {
+            "model": "Chronos-2",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          },
+          {
+            "model": "TimesFM-3.0",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          },
+          {
+            "model": "Toto-2.0",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          }
+        ],
+        "weights": [
+          0.5791791260729297,
+          0.28935070328818613,
+          0.1314701706388843
+        ],
+        "post": []
+      }
+    },
+    "jena_weather_D": {
+      "status": "fitted",
+      "observations": 1890,
+      "validation_tasks": 63,
+      "test_tasks": 42,
+      "mean_val_crps": 0.0745948298785346,
+      "stack_val_crps": 0.07221902806332137,
+      "fit_seconds": 0.024118400004226714,
+      "spec": {
+        "ensemble": "mean",
+        "members": [
+          {
+            "model": "Chronos-2",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          },
+          {
+            "model": "TimesFM-3.0",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          },
+          {
+            "model": "Toto-2.0",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          }
+        ],
+        "weights": [
+          0.3433231311768375,
+          0.6566768688231625,
+          0.0
+        ],
+        "post": []
+      }
+    },
+    "saugeenday_D": {
+      "status": "fitted",
+      "observations": 90,
+      "validation_tasks": 3,
+      "test_tasks": 20,
+      "mean_val_crps": 0.4101509378088125,
+      "stack_val_crps": 0.3927074789898272,
+      "fit_seconds": 0.02036670000234153,
+      "spec": {
+        "ensemble": "mean",
+        "members": [
+          {
+            "model": "Chronos-2",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          },
+          {
+            "model": "TimesFM-3.0",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          },
+          {
+            "model": "Toto-2.0",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          }
+        ],
+        "weights": [
+          0.7075427117414627,
+          0.2924572882585374,
+          1.5050554802372543e-17
+        ],
+        "post": []
+      }
+    },
+    "us_births_D": {
+      "status": "fitted",
+      "observations": 90,
+      "validation_tasks": 3,
+      "test_tasks": 20,
+      "mean_val_crps": 0.012968895733909575,
+      "stack_val_crps": 0.012609257677999308,
+      "fit_seconds": 0.02157880000595469,
+      "spec": {
+        "ensemble": "mean",
+        "members": [
+          {
+            "model": "Chronos-2",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          },
+          {
+            "model": "TimesFM-3.0",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          },
+          {
+            "model": "Toto-2.0",
+            "ctx": 2048,
+            "pre": [],
+            "params": {},
+            "post": []
+          }
+        ],
+        "weights": [
+          0.007210322880532228,
+          0.35835580732543815,
+          0.6344338697940296
+        ],
+        "post": []
+      }
+    }
+  }
+}

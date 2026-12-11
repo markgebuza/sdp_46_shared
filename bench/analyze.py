@@ -4,7 +4,6 @@ Usage: python -m bench.analyze
 """
 
 import json
-from pathlib import Path
 
 import matplotlib
 
@@ -17,23 +16,14 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 from bench.data import Dataset, dataset_names, load_dataset
 from bench.metrics import coverage, crps, gmean, mase, seasonal_error
 from bench.models import MODELS
-from bench.run import PRED_DIR
-from bench.transforms import (
-    cap_to_history,
-    clip_nonneg,
-    flip_average,
-    is_integer_valued,
-    round_counts,
-    scale_spread,
-    sort_quantiles,
-)
+from bench.pipeline import PRED_DIR, PRESETS, Ensemble, Pipeline, fit_spread, forecast
 
-RESULTS = PRED_DIR.parent
+RESULTS = PRED_DIR.parent / "v2"  # results/ top level keeps the original 18-dataset report
 FIG_DIR = RESULTS / "figures"
-CALIB_GRID = np.round(np.arange(0.5, 2.51, 0.05), 2)
 
-# Validated categorical slots 1-3 (dataviz reference palette, light mode).
+# Validated categorical slots 1-4 (dataviz reference palette, light mode).
 COLORS = {"Chronos-2": "#2a78d6", "TimesFM-3.0": "#eb6834", "Toto-2.0": "#1baf7a"}
+ENSEMBLE_COLOR = "#f2a600"
 INK, INK_2, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#fcfcfb"
 DIVERGING = LinearSegmentedColormap.from_list("div", ["#1c5cab", "#86b6ef", "#f0efec", "#ee8f8f", "#b42e2e"])
 
@@ -42,6 +32,9 @@ VARIANTS = {
     "impute": ("Linear imputation", "pre"),
     "log1p": ("log1p transform", "pre"),
     "log1p_cap": ("log1p + cap at 10x max", "pre+post"),
+    "boxcox": ("Box-Cox (Guerrero lambda in [0, 1])", "pre"),
+    "boxcox_cap": ("Box-Cox + cap at 10x max", "pre+post"),
+    "diff": ("First differencing", "pre"),
     "hampel": ("Hampel outlier clip", "pre"),
     "ctx256": ("Context 256 (vs 1024)", "pre"),
     "ctx2048": ("Context 2048 (vs 1024)", "pre"),
@@ -50,6 +43,7 @@ VARIANTS = {
     "clip0": ("Clip at zero", "post"),
     "round": ("Round counts", "post"),
     "calib": ("Interval calibration", "post"),
+    "calib_widen": ("Widen-only calibration", "post"),
     "post_all": ("Sort + clip0 + calib", "post"),
 }
 
@@ -64,37 +58,9 @@ def seasonal_naive(ds: Dataset, tasks) -> np.ndarray:
     return out
 
 
-def best_spread(val_q: np.ndarray, val_y: np.ndarray) -> float:
-    scores = [crps(val_y, scale_spread(sort_quantiles(val_q), f)) for f in CALIB_GRID]
-    return float(CALIB_GRID[int(np.nanargmin(scores))])
-
-
-def build_variants(model: str, ds: Dataset, nonneg, integer, hist_max, val_y) -> tuple[dict, float]:
-    def load(cfg, key="test"):
-        return np.load(PRED_DIR / cfg / model / f"{ds.name}.npz")[key]
-
-    raw = load("raw")
-    v = {"raw": raw}
-    for cfg in ("impute", "log1p", "hampel", "ctx256", "ctx2048"):
-        v[cfg] = load(cfg)
-    v["log1p_cap"] = np.where(nonneg[:, None, None], cap_to_history(v["log1p"], hist_max), v["log1p"])
-    v["flip"] = flip_average(raw, load("negate"))
-    v["sort"] = sort_quantiles(raw)
-    v["clip0"] = clip_nonneg(raw, nonneg)
-    v["round"] = round_counts(raw, integer)
-    factor = best_spread(load("raw", "val"), val_y) if ds.val_tasks else 1.0
-    v["calib"] = scale_spread(sort_quantiles(raw), factor)
-    v["post_all"] = clip_nonneg(scale_spread(sort_quantiles(raw), factor), nonneg)
-    return v, factor
-
-
 def score_dataset(ds: Dataset) -> tuple[list[dict], dict]:
     y = np.stack([ds.target(t) for t in ds.tasks])
     scales = np.array([seasonal_error(ds.history(t), ds.season_for(t)) for t in ds.tasks])
-    nonneg = np.array([np.nanmin(ds.history(t), initial=0.0) >= 0 for t in ds.tasks])
-    integer = np.array([is_integer_valued(ds.history(t)) for t in ds.tasks])
-    hist_max = np.array([np.nanmax(ds.history(t), initial=0.0) for t in ds.tasks])
-    val_y = np.stack([ds.target(t) for t in ds.val_tasks]) if ds.val_tasks else None
 
     def row(model, variant, q, **extra):
         task_mase = np.array([mase(y[k], q[k, :, 4], scales[k]) for k in range(len(y))])
@@ -107,10 +73,15 @@ def score_dataset(ds: Dataset) -> tuple[list[dict], dict]:
     rows = [row("Seasonal Naive", "raw", seasonal_naive(ds, ds.tasks))]
     examples = {"y": y, "scales": scales, "q": {}}
     for model in MODELS:
-        variants, factor = build_variants(model, ds, nonneg, integer, hist_max, val_y)
-        examples["q"][model] = variants["raw"]
-        for name, q in variants.items():
-            rows.append(row(model, name, q, calib_factor=factor if name in ("calib", "post_all") else np.nan))
+        sorted_raw = Pipeline(model, post=["sort"])
+        factor = fit_spread(sorted_raw, ds)
+        factors = {"calib": factor, "post_all": factor, "calib_widen": fit_spread(sorted_raw, ds, widen_only=True)}
+        for name in VARIANTS:
+            q = forecast(PRESETS[name](model), ds)
+            if name == "raw":
+                examples["q"][model] = q
+            rows.append(row(model, name, q, calib_factor=factors.get(name, np.nan)))
+    rows.append(row("Ensemble", "raw", forecast(Ensemble([Pipeline(m) for m in MODELS]), ds)))
     return rows, examples
 
 
@@ -186,16 +157,17 @@ def fig_dataset_forecasts(datasets: dict, examples: dict):
 
 
 def fig_raw_scores(summary: pd.DataFrame):
-    raw = summary[summary.variant == "raw"].set_index("model").loc[list(MODELS)]
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.2), facecolor=SURFACE)
+    bars = {**COLORS, "Ensemble": ENSEMBLE_COLOR}
+    raw = summary[summary.variant == "raw"].set_index("model").loc[list(bars)]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), facecolor=SURFACE)
     for ax, col, title in zip(axes, ("rel_mase", "rel_crps"), ("MASE", "CRPS")):
         vals = raw[col].to_numpy()
-        ax.bar(range(3), vals, width=0.55, color=[COLORS[m] for m in raw.index])
+        ax.bar(range(len(bars)), vals, width=0.55, color=list(bars.values()))
         ax.axhline(1.0, color=MUTED, linewidth=1)
-        ax.text(2.45, 1.0, "Seasonal Naive = 1.0", fontsize=7, color=INK_2, va="bottom", ha="right")
+        ax.text(len(bars) - 0.55, 1.0, "Seasonal Naive = 1.0", fontsize=7, color=INK_2, va="bottom", ha="right")
         for i, v in enumerate(vals):
             ax.text(i, v + 0.015, f"{v:.3f}", ha="center", fontsize=8, color=INK)
-        ax.set_xticks(range(3), raw.index)
+        ax.set_xticks(range(len(bars)), raw.index)
         ax.set_ylim(0, 1.12)
         ax.set_title(f"Relative {title} (geo. mean, lower is better)", fontsize=10, color=INK, loc="left")
         style(ax)

@@ -28,6 +28,17 @@ def quantile_loss_sums(targets: np.ndarray, quantiles: np.ndarray) -> tuple[np.n
     return loss.sum(axis=(0, 1)), float(np.abs(y).sum())
 
 
+def task_quantile_loss(targets: np.ndarray, quantiles: np.ndarray) -> np.ndarray:
+    """targets (n, H), quantiles (n, H, 9) -> (n,) loss summed over steps, averaged over levels.
+
+    Summed over tasks and divided by sum |y| this equals crps(), so ratios of these sums are pooled CRPS ratios.
+    """
+    ok = np.isfinite(targets)
+    y = np.where(ok, targets, 0.0)[..., None]
+    q = np.where(ok[..., None], quantiles, 0.0)
+    return (2 * np.abs((q - y) * ((y <= q) - QUANTILES))).sum(axis=1).mean(axis=1)
+
+
 def crps(targets: np.ndarray, quantiles: np.ndarray) -> float:
     """Mean weighted quantile loss over levels 0.1..0.9 (GIFT-Eval's CRPS approximation)."""
     loss, denom = quantile_loss_sums(targets, quantiles)
@@ -45,3 +56,16 @@ def gmean(values) -> float:
     values = np.asarray(values, dtype=float)
     values = values[~np.isnan(values) & (values > 0)]
     return float(np.exp(np.log(values).mean())) if values.size else np.nan
+
+
+def paired_bootstrap(a, b, n: int = 10_000, seed: int = 0) -> tuple[float, float, float]:
+    """Percent change of gmean(a) vs gmean(b) over paired per-dataset scores, with a 95% bootstrap interval
+    from resampling datasets. Pairs with a non-finite or non-positive score are dropped."""
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    ok = np.isfinite(a) & np.isfinite(b) & (a > 0) & (b > 0)
+    d = np.log(a[ok]) - np.log(b[ok])
+    if d.size == 0:
+        return np.nan, np.nan, np.nan
+    idx = np.random.default_rng(seed).integers(0, d.size, (n, d.size))
+    lo, hi = np.percentile(d[idx].mean(axis=1), [2.5, 97.5])
+    return tuple(float(100 * np.expm1(x)) for x in (d.mean(), lo, hi))

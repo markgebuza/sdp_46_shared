@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AutoTime's four-dataset comparison of learned quantile stacking, median, and mean.">
+<title>Forecast stacking · AutoTime pilot</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #172821; --muted: #50645b; --paper: #f4f6f1; --panel: #fff;
+    --line: #d9e2d9; --dark: #132d25; --accent: #146755; --mint: #d9f4e8;
+    --chronos: #296bba; --timesfm: #217e69; --toto: #b46a37;
+    --measure: #285c46; --neutral: #644b83;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 1rem; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
+  }
+  a { color: var(--accent); text-underline-offset: .17em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid #b46a37; outline-offset: 4px; }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1, h2 { font-family: Georgia, serif; font-weight: 500; line-height: 1.09; }
+  h1 { font-size: clamp(2.2rem, 5.1vw, 4.35rem); letter-spacing: -.045em; max-width: 19ch; }
+  h2 { font-size: clamp(1.55rem, 2.5vw, 2.05rem); letter-spacing: -.025em; }
+  h3 { font-size: 1rem; line-height: 1.35; }
+  .shell { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+  header { background: var(--dark); color: #f2f9f1; }
+  .masthead {
+    min-height: 62px; display: flex; align-items: center; justify-content: space-between;
+    gap: .6rem 1.6rem; flex-wrap: wrap; border-bottom: 1px solid #49655a; padding-block: .75rem;
+  }
+  .brand { font-weight: 650; letter-spacing: .035em; }
+  nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+  nav a { color: #cdede0; font-size: .88rem; }
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr);
+    align-items: end; gap: 2.1rem; padding-block: 2.7rem 2.8rem;
+  }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; font-weight: 700; color: var(--accent);
+  }
+  .hero .eyebrow { color: #ade1cd; margin-bottom: .8rem; }
+  .deck { max-width: 58ch; color: #d6e8dc; margin-top: 1rem; font-size: 1.02rem; }
+  .hero dl {
+    margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: .6rem; font-variant-numeric: tabular-nums;
+  }
+  .hero dl div { display: flex; flex-direction: column; border-top: 2px solid #91c6ae; padding-top: .7rem; min-width: 0; }
+  .hero dt { color: #c5ddd1; font-size: .77rem; line-height: 1.35; }
+  .hero dd { order: -1; color: #eef9f1; margin: 0 0 .25rem; font-size: clamp(1.125rem, 2.16vw, 1.75rem); font-weight: 650; white-space: nowrap; }
+  main { padding-block: 1.45rem 2rem; }
+  .grid {
+    display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    gap: 1rem; align-items: stretch; margin-bottom: 1rem;
+  }
+  .panel {
+    min-width: 0; padding: clamp(1rem, 2.55vw, 1.75rem);
+    border: 1px solid var(--line); border-radius: 13px; background: var(--panel);
+  }
+  .panel .eyebrow { margin-bottom: .45rem; }
+  .intro, .note, figcaption { color: var(--muted); }
+  .intro { margin: .55rem 0 1rem; }
+  .note, figcaption { font-size: .86rem; line-height: 1.48; }
+  .note { margin-top: .8rem; }
+  .legend { display: flex; gap: .3rem .8rem; flex-wrap: wrap; margin: .7rem 0 .55rem; font-size: .78rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+  .swatch { width: .68rem; height: .68rem; border-radius: 2px; display: inline-block; flex: none; }
+  .chronos { background: var(--chronos); }
+  .timesfm { background: var(--timesfm); }
+  .toto { background: var(--toto); }
+  .weight-scale {
+    display: flex; justify-content: space-between; color: var(--muted); font-size: .72rem;
+    padding-top: .35rem; border-top: 1px solid var(--line);
+  }
+  .weights { display: grid; gap: .72rem; margin-top: .6rem; }
+  .weight-label {
+    display: flex; align-items: baseline; gap: .2rem .5rem; justify-content: space-between;
+    flex-wrap: wrap; margin-bottom: .22rem; font-size: .88rem;
+  }
+  .shares { display: flex; gap: .65rem; align-items: baseline; font-size: .74rem; font-variant-numeric: tabular-nums; }
+  .shares span { white-space: nowrap; }
+  .shares .swatch { width: .45rem; height: .45rem; margin-right: .2rem; vertical-align: .06em; }
+  .weight-bar { display: flex; height: 13px; overflow: hidden; border-radius: 3px; }
+  .weight-bar span { flex: var(--weight) 0 0%; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .85rem; }
+  caption { text-align: left; color: var(--muted); padding-bottom: .35rem; font-size: .8rem; }
+  th, td { text-align: right; padding: .55rem .35rem; border-bottom: 1px solid var(--line); }
+  tr > :first-child { text-align: left; padding-left: 0; }
+  tr > :last-child { padding-right: 0; }
+  thead th { font-weight: 600; color: var(--muted); vertical-align: bottom; line-height: 1.27; }
+  tbody tr.highlight { background: #e9f6ee; }
+  tbody tr.highlight th { padding-left: .42rem; }
+  tbody tr.highlight td:last-child { padding-right: .42rem; }
+  tbody th { font-weight: 575; }
+  .finding { margin-top: 1rem; border-left: 3px solid #78ad93; padding: .1rem 0 .1rem .75rem; }
+  .finding p { margin-top: .2rem; color: var(--muted); font-size: .87rem; }
+  .chart {
+    --zero: 57.142857%;
+    display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content;
+    column-gap: .55rem; row-gap: .28rem; align-items: center;
+    margin: .9rem 0 .35rem; font-variant-numeric: tabular-nums; font-size: .83rem;
+  }
+  .plot {
+    position: relative; min-width: 0; height: 2.05rem; border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, #eff6f1 var(--zero), #f7f2ee var(--zero));
+  }
+  .plot::before {
+    content: ""; position: absolute; inset: 0 auto 0 var(--zero); border-left: 1px dashed #73867c;
+  }
+  .plot-axis {
+    grid-column: 2; position: relative; height: 1.3rem; font-size: .69rem; color: var(--muted);
+  }
+  .plot-axis span { position: absolute; left: var(--x); white-space: nowrap; transform: translateX(-50%); }
+  .plot-axis span:first-child { transform: none; }
+  .plot-axis span:last-child { transform: translateX(-100%); }
+  .mark {
+    position: absolute; left: var(--x); top: var(--y, 50%); width: .65rem; height: .65rem;
+    transform: translate(-50%, -50%); border-radius: 50%; background: var(--measure);
+  }
+  .mark.mean, .swatch.mean { background: var(--neutral); transform: translate(-50%, -50%) rotate(45deg); border-radius: 1px; }
+  .swatch.mean { transform: rotate(45deg); }
+  .legend .swatch.median { border-radius: 50%; background: var(--measure); }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(3.15em, 1fr)); gap: .3rem; text-align: right; }
+  .pair span { white-space: nowrap; }
+  .interval {
+    position: absolute; left: var(--lo); width: calc(var(--hi) - var(--lo));
+    height: 2px; background: var(--measure); top: 50%;
+  }
+  .interval::before, .interval::after {
+    content: ""; position: absolute; top: -3px; height: 8px; width: 1px; background: var(--measure);
+  }
+  .interval::after { right: 0; }
+  .interval-text { text-align: right; font-size: .75rem; white-space: nowrap; }
+  .full { margin-bottom: 1rem; }
+  .flow {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+    padding: 0; margin: 1.05rem 0; list-style: none; counter-reset: phase;
+  }
+  .flow li { border-top: 3px solid #88b9a4; padding-top: .7rem; counter-increment: phase; }
+  .flow h3::before {
+    content: counter(phase, decimal-leading-zero) " "; color: var(--accent); font-size: .77rem; margin-right: .18rem;
+  }
+  .flow p, .method-copy p, .details p, .details li { font-size: .91rem; color: var(--muted); margin-top: .27rem; }
+  .method-copy, .details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.35rem; }
+  .method-copy > div, .details > div { min-width: 0; }
+  .details ul { padding-left: 1.1rem; margin-block: .45rem 0; }
+  .details li { margin-bottom: .42rem; }
+  code { font-size: .84em; background: #edf2ec; border-radius: 3px; padding: .08em .3em; overflow-wrap: anywhere; }
+  .branch { margin: .85rem 0 .7rem; }
+  .branch td { text-align: left; }
+  .branch tr:first-child th { width: 34%; overflow-wrap: anywhere; }
+  .examples { margin-top: .55rem; font-size: .9rem; }
+  .examples b { color: var(--ink); }
+  footer { border-top: 1px solid var(--line); color: var(--muted); padding-block: 1rem 1.8rem; }
+  footer p { font-size: .86rem; }
+  footer p + p { margin-top: .4rem; }
+  .print-only { display: none; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  @media (max-width: 850px) {
+    .grid, .hero { grid-template-columns: 1fr; }
+    .hero { gap: 1.5rem; }
+    .hero dl { max-width: 550px; }
+  }
+  @media (max-width: 540px) {
+    .shell { width: calc(100% - 24px); }
+    nav { gap: .28rem .75rem; }
+    .hero { padding-block: 1.65rem; }
+    .flow, .method-copy, .details { grid-template-columns: 1fr; gap: .85rem; }
+    .chart { grid-template-columns: minmax(4rem, 5.5rem) minmax(0, 1fr) max-content; column-gap: .4rem; font-size: .76rem; }
+    .interval-text { font-size: .69rem; }
+    .pair { font-size: .68rem; gap: .25rem; }
+    .weight-label { font-size: .82rem; }
+    .shares { font-size: .70rem; gap: .35rem; }
+    th, td { padding-inline: .22rem; }
+  }
+  @media print {
+    @page { size: letter; margin: .45in .47in .56in; }
+    html { font-size: 14px; }
+    body { background: white; font-size: 13px; line-height: 1.4; print-color-adjust: exact; }
+    .shell { width: 100%; }
+    .masthead nav { display: none; }
+    .masthead, .hero { padding-inline: 1.1rem; }
+    .masthead { min-height: 0; padding-block: .5rem; }
+    .hero { padding-block: .85rem 1.05rem; gap: .8rem; align-items: start; }
+    .hero .eyebrow { margin-bottom: .35rem; }
+    .hero dl { max-width: 100%; }
+    .hero dl div { padding-top: .4rem; }
+    .hero dd { margin-bottom: .1rem; font-size: 1.5rem; }
+    h1 { font-size: 2.25rem; max-width: none; }
+    h2 { font-size: 1.45rem; }
+    .deck { margin-top: .4rem; max-width: 78ch; font-size: .95rem; }
+    main { padding-block: .75rem 0; }
+    .grid { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: .65rem; margin-bottom: .65rem; }
+    .panel { padding: .8rem; border-radius: 7px; break-inside: avoid; }
+    .panel .eyebrow { margin-bottom: .25rem; }
+    .intro { margin: .38rem 0 .65rem; }
+    .note, figcaption { font-size: .8rem; }
+    .note { margin-top: .5rem; }
+    .weights { gap: .48rem; margin-top: .3rem; }
+    .weight-label { font-size: .81rem; }
+    .weight-bar { height: 10px; }
+    .legend { margin: .4rem 0 .4rem; font-size: .75rem; }
+    .chart { margin-top: .55rem; font-size: .76rem; column-gap: .4rem; }
+    .plot { height: 1.65rem; }
+    .interval-text, .pair { font-size: .69rem; }
+    .finding { margin-top: .6rem; }
+    .finding p { font-size: .84rem; }
+    .full { margin-bottom: .65rem; }
+    #method { break-before: page; }
+    .flow { gap: .75rem; margin: .7rem 0 .8rem; }
+    .flow li { padding-top: .5rem; }
+    .method-copy { gap: 1rem; }
+    .details { grid-template-columns: 1fr; gap: .7rem; }
+    th, td { padding-block: .37rem; }
+    .branch { margin: .6rem 0; }
+    footer { padding-block: .55rem 0; }
+    .panel a { display: none; }
+    .screen-only { display: none; }
+    .print-only { display: block; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="masthead shell">
+    <span class="brand">AutoTime / Forecast research</span>
+    <nav aria-label="On this page">
+      <a href="#weights">Weights</a>
+      <a href="#results">Results</a>
+      <a href="#method">Method</a>
+      <a href="#reproduce">Reproduce</a>
+    </nav>
+  </div>
+  <div class="hero shell">
+    <div>
+      <p class="eyebrow">Four-dataset pilot · December 11, 2026</p>
+      <h1>Can learned weights beat the median?</h1>
+      <p class="deck">The stack beat both simple ensembles on three of four datasets. Its aggregate gain was small, and both uncertainty intervals include zero. Keep the median as the benchmark while testing more datasets.</p>
+    </div>
+    <dl aria-label="Pilot headline results">
+      <div><dt>Relative CRPS<br>vs median</dt><dd data-headline="median">−0.66%</dd></div>
+      <div><dt>Relative CRPS<br>vs equal mean</dt><dd data-headline="mean">−0.58%</dd></div>
+      <div><dt>Validation → test<br>forecast tasks</dt><dd>90 → 103</dd></div>
+    </dl>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="grid">
+    <section id="weights" class="panel" aria-labelledby="weights-title">
+      <p class="eyebrow">The learned blend</p>
+      <h2 id="weights-title">Weights by dataset</h2>
+      <p class="intro">One set of weights per dataset, shared across all 30 forecast days and all nine quantiles.</p>
+      <figure aria-labelledby="weights-title">
+        <div class="legend" aria-label="Model colors">
+          <span><i class="swatch chronos" aria-hidden="true"></i>Chronos-2</span>
+          <span><i class="swatch timesfm" aria-hidden="true"></i>TimesFM 3.0</span>
+          <span><i class="swatch toto" aria-hidden="true"></i>Toto 2.0</span>
+        </div>
+        <div class="weight-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+        <div class="weights">
+          <div class="weight-row" data-dataset="ett1_D">
+            <div class="weight-label"><strong>ETT1 electricity</strong><div class="shares"><span><i class="swatch chronos" aria-hidden="true"></i><span class="sr-only">Chronos-2 </span>57.92%</span><span><i class="swatch timesfm" aria-hidden="true"></i><span class="sr-only">TimesFM 3.0 </span>28.94%</span><span><i class="swatch toto" aria-hidden="true"></i><span class="sr-only">Toto 2.0 </span>13.15%</span></div></div>
+            <div class="weight-bar" aria-hidden="true"><span class="chronos" style="--weight:0.5791791260729297"></span><span class="timesfm" style="--weight:0.28935070328818613"></span><span class="toto" style="--weight:0.1314701706388843"></span></div>
+          </div>
+          <div class="weight-row" data-dataset="jena_weather_D">
+            <div class="weight-label"><strong>Jena weather</strong><div class="shares"><span><i class="swatch chronos" aria-hidden="true"></i><span class="sr-only">Chronos-2 </span>34.33%</span><span><i class="swatch timesfm" aria-hidden="true"></i><span class="sr-only">TimesFM 3.0 </span>65.67%</span><span><i class="swatch toto" aria-hidden="true"></i><span class="sr-only">Toto 2.0 </span>0.00%</span></div></div>
+            <div class="weight-bar" aria-hidden="true"><span class="chronos" style="--weight:0.3433231311768375"></span><span class="timesfm" style="--weight:0.6566768688231625"></span><span class="toto" style="--weight:0"></span></div>
+          </div>
+          <div class="weight-row" data-dataset="saugeenday_D">
+            <div class="weight-label"><strong>Saugeen river flow</strong><div class="shares"><span><i class="swatch chronos" aria-hidden="true"></i><span class="sr-only">Chronos-2 </span>70.75%</span><span><i class="swatch timesfm" aria-hidden="true"></i><span class="sr-only">TimesFM 3.0 </span>29.25%</span><span><i class="swatch toto" aria-hidden="true"></i><span class="sr-only">Toto 2.0 </span>0.00%</span></div></div>
+            <div class="weight-bar" aria-hidden="true"><span class="chronos" style="--weight:0.7075427117414627"></span><span class="timesfm" style="--weight:0.2924572882585374"></span><span class="toto" style="--weight:1.5050554802372543e-17"></span></div>
+          </div>
+          <div class="weight-row" data-dataset="us_births_D">
+            <div class="weight-label"><strong>US births</strong><div class="shares"><span><i class="swatch chronos" aria-hidden="true"></i><span class="sr-only">Chronos-2 </span>0.72%</span><span><i class="swatch timesfm" aria-hidden="true"></i><span class="sr-only">TimesFM 3.0 </span>35.84%</span><span><i class="swatch toto" aria-hidden="true"></i><span class="sr-only">Toto 2.0 </span>63.44%</span></div></div>
+            <div class="weight-bar" aria-hidden="true"><span class="chronos" style="--weight:0.007210322880532228"></span><span class="timesfm" style="--weight:0.35835580732543815"></span><span class="toto" style="--weight:0.6344338697940296"></span></div>
+          </div>
+        </div>
+        <figcaption class="note">Shares are rounded to two decimals. Each exact vector sums to 100%. All four fits succeeded. <a href="fits.json">Exact weights and saved configurations</a></figcaption>
+      </figure>
+    </section>
+
+    <section id="results" class="panel" aria-labelledby="scores-title">
+      <p class="eyebrow">Held-out performance</p>
+      <h2 id="scores-title">Overall test scores</h2>
+      <p class="intro">The stack had the lowest aggregate CRPS and MASE. Relative scores below 1 improve on seasonal naive.</p>
+      <table id="overall">
+        <thead><tr><th scope="col">Method</th><th scope="col">Relative<br>CRPS ↓</th><th scope="col">Relative<br>MASE ↓</th><th scope="col">80% interval<br>coverage</th></tr></thead>
+        <tbody>
+          <tr data-method="median"><th scope="row">Median</th><td>0.43623</td><td>0.54709</td><td>80.34%</td></tr>
+          <tr data-method="mean"><th scope="row">Equal mean</th><td>0.43589</td><td>0.55172</td><td>80.72%</td></tr>
+          <tr class="highlight" data-method="stacking"><th scope="row">Learned stack</th><td><strong>0.43334</strong></td><td><strong>0.54433</strong></td><td>81.02%</td></tr>
+        </tbody>
+      </table>
+      <p class="note">CRPS measures the quality of the full forecast distribution using the benchmark’s nine-quantile approximation. MASE measures scaled absolute error at the median forecast. Coverage is the share inside the interval from the 10th to the 90th percentile. <a href="per_dataset.csv">All scores, including MAE and RMSE</a></p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="changes-title">
+      <p class="eyebrow">Where it helped</p>
+      <h2 id="changes-title">CRPS change by dataset</h2>
+      <p class="intro">Negative values favor stacking. Both comparisons use the same held-out model forecasts.</p>
+      <div class="legend">
+        <span><i class="swatch median" aria-hidden="true"></i>vs median</span>
+        <span><i class="swatch mean" aria-hidden="true"></i>vs equal mean</span>
+      </div>
+      <figure aria-labelledby="changes-title">
+        <div class="chart" id="changes">
+          <strong>ETT1 electricity</strong>
+          <div class="plot" data-dataset="ett1_D" aria-hidden="true"><i class="mark" style="--x:23.691953%;--y:33%"></i><i class="mark mean" style="--x:50.454236%;--y:67%"></i></div>
+          <div class="pair"><span><span class="sr-only">vs median </span>−2.34%</span><span><span class="sr-only">vs equal mean </span>−0.47%</span></div>
+          <strong>Jena weather</strong>
+          <div class="plot" data-dataset="jena_weather_D" aria-hidden="true"><i class="mark" style="--x:26.206570%;--y:33%"></i><i class="mark mean" style="--x:4.536056%;--y:67%"></i></div>
+          <div class="pair"><span><span class="sr-only">vs median </span>−2.17%</span><span><span class="sr-only">vs equal mean </span>−3.68%</span></div>
+          <strong>Saugeen flow</strong>
+          <div class="plot" data-dataset="saugeenday_D" aria-hidden="true"><i class="mark" style="--x:54.174306%;--y:33%"></i><i class="mark mean" style="--x:49.234405%;--y:67%"></i></div>
+          <div class="pair"><span><span class="sr-only">vs median </span>−0.21%</span><span><span class="sr-only">vs equal mean </span>−0.55%</span></div>
+          <strong>US births</strong>
+          <div class="plot" data-dataset="us_births_D" aria-hidden="true"><i class="mark" style="--x:87.588571%;--y:33%"></i><i class="mark mean" style="--x:92.306088%;--y:67%"></i></div>
+          <div class="pair"><span><span class="sr-only">vs median </span>+2.13%</span><span><span class="sr-only">vs equal mean </span>+2.46%</span></div>
+          <div class="plot-axis" aria-hidden="true"><span style="--x:0%">−4%</span><span style="--x:57.142857%">0%</span><span style="--x:100%">+3%</span></div>
+        </div>
+      </figure>
+      <div class="finding">
+        <h3>US births lost the validation gain</h3>
+        <p>Three earlier windows gave Toto 63.44% of the weight. Stacking lowered CRPS versus the mean in validation (0.01297 → 0.01261), then raised it on test (0.01616 → 0.01656).</p>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="interval-title">
+      <p class="eyebrow">How certain is the gain?</p>
+      <h2 id="interval-title">Both intervals cross zero</h2>
+      <p class="intro">Estimated change in aggregate relative CRPS, with paired 95% bootstrap intervals.</p>
+      <figure aria-labelledby="interval-title">
+        <div class="chart" id="intervals">
+          <strong>vs median</strong>
+          <div class="plot" data-control="median" aria-hidden="true"><i class="interval" style="--lo:24.948696%;--hi:71.994853%"></i><i class="mark" style="--x:47.681638%"></i></div>
+          <div class="interval-text"><b>−0.66%</b><br>−2.25% to +1.04%</div>
+          <strong>vs mean</strong>
+          <div class="plot" data-control="mean" aria-hidden="true"><i class="interval" style="--lo:15.874676%;--hi:81.417264%"></i><i class="mark" style="--x:48.793059%"></i></div>
+          <div class="interval-text"><b>−0.58%</b><br>−2.89% to +1.70%</div>
+          <div class="plot-axis" aria-hidden="true"><span style="--x:0%">−4%</span><span style="--x:57.142857%">0%</span><span style="--x:100%">+3%</span></div>
+        </div>
+        <figcaption class="note">The bootstrap resampled four datasets as paired units. Forecast windows within a dataset are related. All four dataset configurations had appeared in the archived benchmark.</figcaption>
+      </figure>
+      <div class="finding">
+        <h3>Decision for the next benchmark</h3>
+        <p>Freeze this stack and repeat the comparison on all 41 configurations. Use fresh dataset families for the final evaluation. <a href="summary.csv">Exact paired estimates</a></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel full" id="method" aria-labelledby="method-title">
+    <p class="eyebrow">Experimental design</p>
+    <h2 id="method-title">Fit on earlier windows, score on later ones</h2>
+    <ol class="flow">
+      <li><h3>Generate forecasts</h3><p>Run the three frozen models on four daily GIFT-Eval configurations. Input history is capped at 2,048 steps. Every forecast uses history available at its issue date.</p></li>
+      <li><h3>Learn the weights</h3><p>Fit on 90 validation tasks. Minimize the combined forecast’s nine-quantile CRPS with a 0.05 penalty toward equal weights. Weights are nonnegative and total 100%.</p></li>
+      <li><h3>Compare on holdout</h3><p>Freeze the weights and compare median, equal mean, and stacking on the same 103 later tasks. Each task forecasts 30 days for one series and origin.</p></li>
+    </ol>
+    <div class="method-copy">
+      <div>
+        <h3>What makes this stacking?</h3>
+        <p>A voting regressor can average forecasts with supplied weights. The stack learns weights jointly from past examples, so it can exploit errors that offset one another. It falls back to the median when validation cannot support a fit.</p>
+        <p class="examples">For predictions of 90, 100 and 130, the median is <b>100</b>, the mean is <b>106.67</b>, and an illustrative 50/30/20 stack gives <b>101</b>.</p>
+      </div>
+      <div>
+        <h3>Where the evidence is thin</h3>
+        <p>Validation → test task counts were 21 → 21 for ETT1, 63 → 42 for Jena, 3 → 20 for Saugeen, and 3 → 20 for US births. A temporal holdout tests later data from these series. Transfer to unseen dataset families still needs testing.</p>
+        <p>Seven of 3,090 test steps had crossed stack quantiles (six on Jena and one on Saugeen). All three methods used the same unsorted inputs.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="branch-title">
+      <p class="eyebrow">Repository decision</p>
+      <h2 id="branch-title">Why the work started from Mark</h2>
+      <p class="intro"><code>feature/quantile-stacking</code> builds on <code>origin/Mark</code> at <code>bb02781</code>. The stacker and pilot are in local commit <code>be25152</code>.</p>
+      <table class="branch">
+        <caption class="sr-only">Branches reviewed and their relevant contributions</caption>
+        <tbody>
+          <tr><th scope="row"><code>Mark</code></th><td>Rolling validation, reusable forecast caches, ensemble specifications, and paired evaluation.</td></tr>
+          <tr><th scope="row"><code>main</code></th><td>Original forecasting and preprocessing benchmark.</td></tr>
+          <tr><th scope="row"><code>Anna</code></th><td>Two-model adaptive preprocessing experiments.</td></tr>
+          <tr><th scope="row"><code>feature/top-k-retrieval</code></th><td>Research memory and ranking of archived pipelines.</td></tr>
+        </tbody>
+      </table>
+      <p class="note">In the earlier 41-dataset study, the 2,048-step median led the tested median, mean, and weighting variants with relative CRPS of 0.53016. That study also tested inverse validation error and a leave-one-dataset-out weight grid. Include those controls in the expanded run. <a href="../../v2/ensemble_summary.csv">Archived 41-dataset scores</a></p>
+    </section>
+    <section class="panel" id="reproduce" aria-labelledby="verify-title">
+      <p class="eyebrow">Verification and next steps</p>
+      <h2 id="verify-title">85 code tests passed</h2>
+      <p class="intro">The 14 new cases covered recovery of known weights, protection against future-data leakage, median fallback, invalid forecast caches, and replay.</p>
+      <div class="details">
+        <div>
+          <h3>Pilot checks</h3>
+          <ul>
+            <li>Saved weights reproduced all four stack scores. Median and mean matched the archived rows within 0.000001.</li>
+            <li>Model inference took about 117 seconds on CPU, excluding downloads and loading. Fitting all four stacks from caches took about 0.09 seconds. Zero-weight models still ran in this pilot.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Follow-up experiments</h3>
+          <ul>
+            <li>Run the matched 41-dataset evaluation before changing the default.</li>
+            <li>Test whether features such as seasonality and trend can predict better weights on new dataset families.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note screen-only"><a href="../../../README.md">Setup and replay instructions</a> · <a href="../../../tests/test_stacking.py">Test cases</a> · <a href="../../../bench/stacking.py">Stacking code</a></p>
+    </section>
+  </div>
+</main>
+
+<footer class="shell">
+  <p class="screen-only"><strong>Pilot sources</strong> · <a href="README.md">Full pilot report</a> · <a href="per_dataset.csv">Per-dataset scores</a> · <a href="summary.csv">Aggregate scores</a> · <a href="fits.json">Saved weights</a></p>
+  <p class="print-only"><strong>Pilot sources</strong> include <code>README.md</code>, <code>per_dataset.csv</code>, <code>summary.csv</code>, and <code>fits.json</code> in the team repository’s <code>results/stacking/pilot/</code> folder. The root <code>README.md</code> has replay instructions, and <code>results/v2/ensemble_summary.csv</code> has archived benchmark scores.</p>
+  <p>Workspace cleanup moved the verified duplicate <code>tmp/mark-slide-results</code> checkout to the Recycle Bin. The original experiments, reports, and datasets remain available.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,145 @@
+dataset,method,k,hit,oracle_mase,recommended_mase,absolute_regret,relative_regret_pct,candidate_configs,total_configs,search_reduction_pct,covered,neighbors
+LOOP_SEATTLE_D,euclidean,1,1,0.8590071769452995,0.8590071769452995,0.0,0.0,1,40,97.5,1,M_DENSE_D
+M_DENSE_D,euclidean,1,1,0.616951694749025,0.616951694749025,0.0,0.0,1,40,97.5,1,LOOP_SEATTLE_D
+SZ_TAXI_H,euclidean,1,0,0.5562537187884595,0.5605348040592332,0.0042810852707736435,0.7696281617852372,1,40,97.5,1,bitbrains_rnd_H
+bitbrains_rnd_H,euclidean,1,0,8.9963622447083,9.04221966972893,0.04585742502063006,0.5097329762105078,1,40,97.5,1,bizitobs_l2c_H
+bizitobs_l2c_H,euclidean,1,0,0.4234477090342717,0.4605855427316408,0.037137833697369116,8.770347059396505,1,40,97.5,1,bitbrains_rnd_H
+car_parts_with_missing,euclidean,1,1,0.8807705198239151,0.8807705198239151,0.0,0.0,1,40,97.5,1,hierarchical_sales_D
+covid_deaths,euclidean,1,1,31.85938187131436,31.85938187131436,0.0,0.0,1,40,97.5,1,us_births_D
+electricity_W,euclidean,1,0,1.4049465428732797,1.405037403175949,9.086030266924894e-05,0.00646717151838596,1,40,97.5,1,restaurant
+ett2_H,euclidean,1,0,0.7341035891512168,0.7393019229614967,0.005198333810279898,0.7081199284545525,1,40,97.5,1,jena_weather_H
+hierarchical_sales_D,euclidean,1,0,0.7352586172648695,0.7411227634968686,0.005864146231999046,0.7975623942788209,1,40,97.5,1,bizitobs_l2c_H
+hospital,euclidean,1,0,0.7570222011724395,0.7675370102935757,0.010514809121136226,1.3889697164563202,1,40,97.5,1,LOOP_SEATTLE_D
+jena_weather_H,euclidean,1,0,0.5194578944514655,0.52873503277728,0.009277138325814449,1.785926910517141,1,40,97.5,1,m4_hourly
+kdd_cup_2018_with_missing_H,euclidean,1,0,0.9447087964956724,0.98124628146758,0.03653748497190756,3.8675923318847745,1,40,97.5,1,bitbrains_rnd_H
+m4_hourly,euclidean,1,0,0.6830233369861235,0.6937645311231929,0.01074119413706942,1.5725954817979582,1,40,97.5,1,jena_weather_H
+restaurant,euclidean,1,0,0.6823349583335291,0.6959952785615106,0.01366032022798147,2.0019962426290094,1,40,97.5,1,bitbrains_rnd_H
+saugeenday_D,euclidean,1,0,2.939666607047825,3.023795774585367,0.0841291675375424,2.8618608428535217,1,40,97.5,1,kdd_cup_2018_with_missing_H
+solar_H,euclidean,1,0,0.8244073583239536,0.9259632345893816,0.10155587626542795,12.318652331281259,1,40,97.5,1,jena_weather_H
+us_births_D,euclidean,1,0,0.3277548382472666,0.3637667176803125,0.0360118794330459,10.987444037630842,1,40,97.5,1,hospital
+LOOP_SEATTLE_D,euclidean,3,1,0.8590071769452995,0.8590071769452995,0.0,0.0,2,40,95.0,1,"M_DENSE_D, hospital, us_births_D"
+M_DENSE_D,euclidean,3,1,0.616951694749025,0.616951694749025,0.0,0.0,3,40,92.5,1,"LOOP_SEATTLE_D, hospital, bitbrains_rnd_H"
+SZ_TAXI_H,euclidean,3,1,0.5562537187884595,0.5562537187884595,0.0,0.0,3,40,92.5,1,"bitbrains_rnd_H, M_DENSE_D, ett2_H"
+bitbrains_rnd_H,euclidean,3,0,8.9963622447083,9.038053029687095,0.04169078497879575,0.46341825556566996,3,40,92.5,1,"bizitobs_l2c_H, restaurant, hierarchical_sales_D"
+bizitobs_l2c_H,euclidean,3,0,0.4234477090342717,0.4605855427316408,0.037137833697369116,8.770347059396505,3,40,92.5,1,"bitbrains_rnd_H, hierarchical_sales_D, hospital"
+car_parts_with_missing,euclidean,3,1,0.8807705198239151,0.8807705198239151,0.0,0.0,3,40,92.5,1,"hierarchical_sales_D, saugeenday_D, kdd_cup_2018_with_missing_H"
+covid_deaths,euclidean,3,1,31.85938187131436,31.85938187131436,0.0,0.0,3,40,92.5,1,"us_births_D, hospital, bizitobs_l2c_H"
+electricity_W,euclidean,3,0,1.4049465428732797,1.405037403175949,9.086030266924894e-05,0.00646717151838596,2,40,95.0,1,"restaurant, kdd_cup_2018_with_missing_H, bitbrains_rnd_H"
+ett2_H,euclidean,3,0,0.7341035891512168,0.7358201245574248,0.0017165354062080862,0.23382740958844433,2,40,95.0,1,"jena_weather_H, SZ_TAXI_H, solar_H"
+hierarchical_sales_D,euclidean,3,0,0.7352586172648695,0.7411227634968686,0.005864146231999046,0.7975623942788209,3,40,92.5,1,"bizitobs_l2c_H, bitbrains_rnd_H, restaurant"
+hospital,euclidean,3,0,0.7570222011724395,0.7675370102935757,0.010514809121136226,1.3889697164563202,1,40,97.5,1,"LOOP_SEATTLE_D, M_DENSE_D, us_births_D"
+jena_weather_H,euclidean,3,0,0.5194578944514655,0.5281049435784321,0.008647049126966566,1.6646294568489777,3,40,92.5,1,"m4_hourly, solar_H, bizitobs_l2c_H"
+kdd_cup_2018_with_missing_H,euclidean,3,1,0.9447087964956724,0.9447087964956724,0.0,0.0,3,40,92.5,1,"bitbrains_rnd_H, bizitobs_l2c_H, restaurant"
+m4_hourly,euclidean,3,0,0.6830233369861235,0.6937645311231929,0.01074119413706942,1.5725954817979582,3,40,92.5,1,"jena_weather_H, hospital, bizitobs_l2c_H"
+restaurant,euclidean,3,1,0.6823349583335291,0.6823349583335291,0.0,0.0,3,40,92.5,1,"bitbrains_rnd_H, M_DENSE_D, hospital"
+saugeenday_D,euclidean,3,0,2.939666607047825,3.023795774585367,0.0841291675375424,2.8618608428535217,3,40,92.5,1,"kdd_cup_2018_with_missing_H, ett2_H, solar_H"
+solar_H,euclidean,3,0,0.8244073583239536,0.8455352930023836,0.021127934678429994,2.562802777668525,3,40,92.5,1,"jena_weather_H, bizitobs_l2c_H, m4_hourly"
+us_births_D,euclidean,3,1,0.3277548382472666,0.3277548382472666,0.0,0.0,2,40,95.0,1,"hospital, LOOP_SEATTLE_D, M_DENSE_D"
+LOOP_SEATTLE_D,euclidean,5,1,0.8590071769452995,0.8590071769452995,0.0,0.0,3,40,92.5,1,"M_DENSE_D, hospital, us_births_D, bitbrains_rnd_H, restaurant"
+M_DENSE_D,euclidean,5,1,0.616951694749025,0.616951694749025,0.0,0.0,4,40,90.0,1,"LOOP_SEATTLE_D, hospital, bitbrains_rnd_H, us_births_D, bizitobs_l2c_H"
+SZ_TAXI_H,euclidean,5,1,0.5562537187884595,0.5562537187884595,0.0,0.0,4,40,90.0,1,"bitbrains_rnd_H, M_DENSE_D, ett2_H, bizitobs_l2c_H, jena_weather_H"
+bitbrains_rnd_H,euclidean,5,0,8.9963622447083,8.997276570270243,0.0009143255619434854,0.010163280858119022,4,40,90.0,1,"bizitobs_l2c_H, restaurant, hierarchical_sales_D, hospital, M_DENSE_D"
+bizitobs_l2c_H,euclidean,5,0,0.4234477090342717,0.4605855427316408,0.037137833697369116,8.770347059396505,4,40,90.0,1,"bitbrains_rnd_H, hierarchical_sales_D, hospital, jena_weather_H, M_DENSE_D"
+car_parts_with_missing,euclidean,5,1,0.8807705198239151,0.8807705198239151,0.0,0.0,5,40,87.5,1,"hierarchical_sales_D, saugeenday_D, kdd_cup_2018_with_missing_H, bizitobs_l2c_H, bitbrains_rnd_H"
+covid_deaths,euclidean,5,1,31.85938187131436,31.85938187131436,0.0,0.0,4,40,90.0,1,"us_births_D, hospital, bizitobs_l2c_H, bitbrains_rnd_H, restaurant"
+electricity_W,euclidean,5,0,1.4049465428732797,1.405037403175949,9.086030266924894e-05,0.00646717151838596,2,40,95.0,1,"restaurant, kdd_cup_2018_with_missing_H, bitbrains_rnd_H, M_DENSE_D, LOOP_SEATTLE_D"
+ett2_H,euclidean,5,0,0.7341035891512168,0.7358201245574248,0.0017165354062080862,0.23382740958844433,3,40,92.5,1,"jena_weather_H, SZ_TAXI_H, solar_H, kdd_cup_2018_with_missing_H, m4_hourly"
+hierarchical_sales_D,euclidean,5,0,0.7352586172648695,0.7411227634968686,0.005864146231999046,0.7975623942788209,3,40,92.5,1,"bizitobs_l2c_H, bitbrains_rnd_H, restaurant, kdd_cup_2018_with_missing_H, M_DENSE_D"
+hospital,euclidean,5,0,0.7570222011724395,0.7578869038002128,0.0008647026277733838,0.11422420986256071,3,40,92.5,1,"LOOP_SEATTLE_D, M_DENSE_D, us_births_D, bitbrains_rnd_H, bizitobs_l2c_H"
+jena_weather_H,euclidean,5,0,0.5194578944514655,0.5281049435784321,0.008647049126966566,1.6646294568489777,5,40,87.5,1,"m4_hourly, solar_H, bizitobs_l2c_H, bitbrains_rnd_H, ett2_H"
+kdd_cup_2018_with_missing_H,euclidean,5,1,0.9447087964956724,0.9447087964956724,0.0,0.0,4,40,90.0,1,"bitbrains_rnd_H, bizitobs_l2c_H, restaurant, hierarchical_sales_D, jena_weather_H"
+m4_hourly,euclidean,5,0,0.6830233369861235,0.6937645311231929,0.01074119413706942,1.5725954817979582,5,40,87.5,1,"jena_weather_H, hospital, bizitobs_l2c_H, solar_H, bitbrains_rnd_H"
+restaurant,euclidean,5,1,0.6823349583335291,0.6823349583335291,0.0,0.0,4,40,90.0,1,"bitbrains_rnd_H, M_DENSE_D, hospital, LOOP_SEATTLE_D, bizitobs_l2c_H"
+saugeenday_D,euclidean,5,0,2.939666607047825,3.023795774585367,0.0841291675375424,2.8618608428535217,4,40,90.0,1,"kdd_cup_2018_with_missing_H, ett2_H, solar_H, jena_weather_H, hierarchical_sales_D"
+solar_H,euclidean,5,0,0.8244073583239536,0.8455352930023836,0.021127934678429994,2.562802777668525,5,40,87.5,1,"jena_weather_H, bizitobs_l2c_H, m4_hourly, bitbrains_rnd_H, ett2_H"
+us_births_D,euclidean,5,1,0.3277548382472666,0.3277548382472666,0.0,0.0,4,40,90.0,1,"hospital, LOOP_SEATTLE_D, M_DENSE_D, bitbrains_rnd_H, bizitobs_l2c_H"
+LOOP_SEATTLE_D,euclidean,10,1,0.8590071769452995,0.8590071769452995,0.0,0.0,6,40,85.0,1,"M_DENSE_D, hospital, us_births_D, bitbrains_rnd_H, restaurant, bizitobs_l2c_H, SZ_TAXI_H, m4_hourly, hierarchical_sales_D, jena_weather_H"
+M_DENSE_D,euclidean,10,1,0.616951694749025,0.616951694749025,0.0,0.0,6,40,85.0,1,"LOOP_SEATTLE_D, hospital, bitbrains_rnd_H, us_births_D, bizitobs_l2c_H, restaurant, SZ_TAXI_H, hierarchical_sales_D, m4_hourly, jena_weather_H"
+SZ_TAXI_H,euclidean,10,1,0.5562537187884595,0.5562537187884595,0.0,0.0,7,40,82.5,1,"bitbrains_rnd_H, M_DENSE_D, ett2_H, bizitobs_l2c_H, jena_weather_H, LOOP_SEATTLE_D, m4_hourly, kdd_cup_2018_with_missing_H, hospital, hierarchical_sales_D"
+bitbrains_rnd_H,euclidean,10,0,8.9963622447083,8.997276570270243,0.0009143255619434854,0.010163280858119022,4,40,90.0,1,"bizitobs_l2c_H, restaurant, hierarchical_sales_D, hospital, M_DENSE_D, LOOP_SEATTLE_D, kdd_cup_2018_with_missing_H, jena_weather_H, us_births_D, SZ_TAXI_H"
+bizitobs_l2c_H,euclidean,10,0,0.4234477090342717,0.4573403250314106,0.033892615997138886,8.00396726066495,5,40,87.5,1,"bitbrains_rnd_H, hierarchical_sales_D, hospital, jena_weather_H, M_DENSE_D, solar_H, LOOP_SEATTLE_D, restaurant, kdd_cup_2018_with_missing_H, us_births_D"
+car_parts_with_missing,euclidean,10,1,0.8807705198239151,0.8807705198239151,0.0,0.0,6,40,85.0,1,"hierarchical_sales_D, saugeenday_D, kdd_cup_2018_with_missing_H, bizitobs_l2c_H, bitbrains_rnd_H, restaurant, solar_H, SZ_TAXI_H, covid_deaths, jena_weather_H"
+covid_deaths,euclidean,10,1,31.85938187131436,31.85938187131436,0.0,0.0,7,40,82.5,1,"us_births_D, hospital, bizitobs_l2c_H, bitbrains_rnd_H, restaurant, m4_hourly, hierarchical_sales_D, jena_weather_H, LOOP_SEATTLE_D, solar_H"
+electricity_W,euclidean,10,0,1.4049465428732797,1.4050311642311133,8.462135783360303e-05,0.0060231016092998435,5,40,87.5,1,"restaurant, kdd_cup_2018_with_missing_H, bitbrains_rnd_H, M_DENSE_D, LOOP_SEATTLE_D, hospital, hierarchical_sales_D, us_births_D, bizitobs_l2c_H, SZ_TAXI_H"
+ett2_H,euclidean,10,0,0.7341035891512168,0.7358201245574248,0.0017165354062080862,0.23382740958844433,6,40,85.0,1,"jena_weather_H, SZ_TAXI_H, solar_H, kdd_cup_2018_with_missing_H, m4_hourly, bizitobs_l2c_H, bitbrains_rnd_H, saugeenday_D, M_DENSE_D, LOOP_SEATTLE_D"
+hierarchical_sales_D,euclidean,10,1,0.7352586172648695,0.7352586172648695,0.0,0.0,5,40,87.5,1,"bizitobs_l2c_H, bitbrains_rnd_H, restaurant, kdd_cup_2018_with_missing_H, M_DENSE_D, car_parts_with_missing, hospital, LOOP_SEATTLE_D, SZ_TAXI_H, us_births_D"
+hospital,euclidean,10,0,0.7570222011724395,0.7578869038002128,0.0008647026277733838,0.11422420986256071,5,40,87.5,1,"LOOP_SEATTLE_D, M_DENSE_D, us_births_D, bitbrains_rnd_H, bizitobs_l2c_H, m4_hourly, restaurant, jena_weather_H, hierarchical_sales_D, SZ_TAXI_H"
+jena_weather_H,euclidean,10,1,0.5194578944514655,0.5194578944514655,0.0,0.0,7,40,82.5,1,"m4_hourly, solar_H, bizitobs_l2c_H, bitbrains_rnd_H, ett2_H, hospital, SZ_TAXI_H, kdd_cup_2018_with_missing_H, us_births_D, M_DENSE_D"
+kdd_cup_2018_with_missing_H,euclidean,10,1,0.9447087964956724,0.9447087964956724,0.0,0.0,7,40,82.5,1,"bitbrains_rnd_H, bizitobs_l2c_H, restaurant, hierarchical_sales_D, jena_weather_H, SZ_TAXI_H, solar_H, ett2_H, saugeenday_D, M_DENSE_D"
+m4_hourly,euclidean,10,0,0.6830233369861235,0.6937645311231929,0.01074119413706942,1.5725954817979582,6,40,85.0,1,"jena_weather_H, hospital, bizitobs_l2c_H, solar_H, bitbrains_rnd_H, SZ_TAXI_H, LOOP_SEATTLE_D, M_DENSE_D, us_births_D, ett2_H"
+restaurant,euclidean,10,1,0.6823349583335291,0.6823349583335291,0.0,0.0,6,40,85.0,1,"bitbrains_rnd_H, M_DENSE_D, hospital, LOOP_SEATTLE_D, bizitobs_l2c_H, hierarchical_sales_D, kdd_cup_2018_with_missing_H, electricity_W, us_births_D, SZ_TAXI_H"
+saugeenday_D,euclidean,10,0,2.939666607047825,2.9681249803938883,0.028458373346063492,0.9680816619760484,6,40,85.0,1,"kdd_cup_2018_with_missing_H, ett2_H, solar_H, jena_weather_H, hierarchical_sales_D, bizitobs_l2c_H, us_births_D, bitbrains_rnd_H, car_parts_with_missing, restaurant"
+solar_H,euclidean,10,0,0.8244073583239536,0.8455352930023836,0.021127934678429994,2.562802777668525,7,40,82.5,1,"jena_weather_H, bizitobs_l2c_H, m4_hourly, bitbrains_rnd_H, ett2_H, kdd_cup_2018_with_missing_H, SZ_TAXI_H, hierarchical_sales_D, hospital, M_DENSE_D"
+us_births_D,euclidean,10,1,0.3277548382472666,0.3277548382472666,0.0,0.0,6,40,85.0,1,"hospital, LOOP_SEATTLE_D, M_DENSE_D, bitbrains_rnd_H, bizitobs_l2c_H, restaurant, jena_weather_H, m4_hourly, covid_deaths, hierarchical_sales_D"
+LOOP_SEATTLE_D,cosine,1,1,0.8590071769452995,0.8590071769452995,0.0,0.0,1,40,97.5,1,M_DENSE_D
+M_DENSE_D,cosine,1,1,0.616951694749025,0.616951694749025,0.0,0.0,1,40,97.5,1,LOOP_SEATTLE_D
+SZ_TAXI_H,cosine,1,0,0.5562537187884595,0.5631480687194815,0.0068943499310220036,1.239425409332659,1,40,97.5,1,ett2_H
+bitbrains_rnd_H,cosine,1,0,8.9963622447083,9.038053029687095,0.04169078497879575,0.46341825556566996,1,40,97.5,1,restaurant
+bizitobs_l2c_H,cosine,1,0,0.4234477090342717,0.5126679642011355,0.08922025516686377,21.06995817035882,1,40,97.5,1,car_parts_with_missing
+car_parts_with_missing,cosine,1,1,0.8807705198239151,0.8807705198239151,0.0,0.0,1,40,97.5,1,hierarchical_sales_D
+covid_deaths,cosine,1,1,31.85938187131436,31.85938187131436,0.0,0.0,1,40,97.5,1,us_births_D
+electricity_W,cosine,1,0,1.4049465428732797,1.405037403175949,9.086030266924894e-05,0.00646717151838596,1,40,97.5,1,restaurant
+ett2_H,cosine,1,0,0.7341035891512168,0.7393019229614967,0.005198333810279898,0.7081199284545525,1,40,97.5,1,jena_weather_H
+hierarchical_sales_D,cosine,1,1,0.7352586172648695,0.7352586172648695,0.0,0.0,1,40,97.5,1,car_parts_with_missing
+hospital,cosine,1,0,0.7570222011724395,0.7675370102935757,0.010514809121136226,1.3889697164563202,1,40,97.5,1,LOOP_SEATTLE_D
+jena_weather_H,cosine,1,0,0.5194578944514655,0.52873503277728,0.009277138325814449,1.785926910517141,1,40,97.5,1,m4_hourly
+kdd_cup_2018_with_missing_H,cosine,1,0,0.9447087964956724,0.9920410998324596,0.047332303336787174,5.010253266653477,1,40,97.5,1,saugeenday_D
+m4_hourly,cosine,1,0,0.6830233369861235,0.6937645311231929,0.01074119413706942,1.5725954817979582,1,40,97.5,1,jena_weather_H
+restaurant,cosine,1,0,0.6823349583335291,0.6847049831795882,0.0023700248460590823,0.34734038130589245,1,40,97.5,1,electricity_W
+saugeenday_D,cosine,1,0,2.939666607047825,3.023795774585367,0.0841291675375424,2.8618608428535217,1,40,97.5,1,kdd_cup_2018_with_missing_H
+solar_H,cosine,1,0,0.8244073583239536,0.9259632345893816,0.10155587626542795,12.318652331281259,1,40,97.5,1,jena_weather_H
+us_births_D,cosine,1,0,0.3277548382472666,0.3637667176803125,0.0360118794330459,10.987444037630842,1,40,97.5,1,hospital
+LOOP_SEATTLE_D,cosine,3,1,0.8590071769452995,0.8590071769452995,0.0,0.0,2,40,95.0,1,"M_DENSE_D, hospital, us_births_D"
+M_DENSE_D,cosine,3,1,0.616951694749025,0.616951694749025,0.0,0.0,2,40,95.0,1,"LOOP_SEATTLE_D, hospital, us_births_D"
+SZ_TAXI_H,cosine,3,1,0.5562537187884595,0.5562537187884595,0.0,0.0,3,40,92.5,1,"ett2_H, M_DENSE_D, m4_hourly"
+bitbrains_rnd_H,cosine,3,0,8.9963622447083,9.038053029687095,0.04169078497879575,0.46341825556566996,3,40,92.5,1,"restaurant, hierarchical_sales_D, electricity_W"
+bizitobs_l2c_H,cosine,3,0,0.4234477090342717,0.4767187318194195,0.05327102278514778,12.580307237141362,2,40,95.0,1,"car_parts_with_missing, hierarchical_sales_D, covid_deaths"
+car_parts_with_missing,cosine,3,1,0.8807705198239151,0.8807705198239151,0.0,0.0,3,40,92.5,1,"hierarchical_sales_D, bizitobs_l2c_H, bitbrains_rnd_H"
+covid_deaths,cosine,3,1,31.85938187131436,31.85938187131436,0.0,0.0,3,40,92.5,1,"us_births_D, hospital, bizitobs_l2c_H"
+electricity_W,cosine,3,0,1.4049465428732797,1.405037403175949,9.086030266924894e-05,0.00646717151838596,2,40,95.0,1,"restaurant, bitbrains_rnd_H, kdd_cup_2018_with_missing_H"
+ett2_H,cosine,3,0,0.7341035891512168,0.7358201245574248,0.0017165354062080862,0.23382740958844433,2,40,95.0,1,"jena_weather_H, SZ_TAXI_H, solar_H"
+hierarchical_sales_D,cosine,3,1,0.7352586172648695,0.7352586172648695,0.0,0.0,3,40,92.5,1,"car_parts_with_missing, bizitobs_l2c_H, bitbrains_rnd_H"
+hospital,cosine,3,0,0.7570222011724395,0.7675370102935757,0.010514809121136226,1.3889697164563202,1,40,97.5,1,"LOOP_SEATTLE_D, M_DENSE_D, us_births_D"
+jena_weather_H,cosine,3,0,0.5194578944514655,0.5281049435784321,0.008647049126966566,1.6646294568489777,3,40,92.5,1,"m4_hourly, solar_H, ett2_H"
+kdd_cup_2018_with_missing_H,cosine,3,0,0.9447087964956724,0.9589415450308268,0.014232748535154438,1.5065752100488288,3,40,92.5,1,"saugeenday_D, ett2_H, car_parts_with_missing"
+m4_hourly,cosine,3,0,0.6830233369861235,0.6937645311231929,0.01074119413706942,1.5725954817979582,3,40,92.5,1,"jena_weather_H, solar_H, hospital"
+restaurant,cosine,3,1,0.6823349583335291,0.6823349583335291,0.0,0.0,3,40,92.5,1,"electricity_W, bitbrains_rnd_H, LOOP_SEATTLE_D"
+saugeenday_D,cosine,3,0,2.939666607047825,3.023795774585367,0.0841291675375424,2.8618608428535217,3,40,92.5,1,"kdd_cup_2018_with_missing_H, ett2_H, solar_H"
+solar_H,cosine,3,0,0.8244073583239536,0.9119145421679332,0.0875071838439796,10.614556379249754,3,40,92.5,1,"jena_weather_H, ett2_H, bizitobs_l2c_H"
+us_births_D,cosine,3,1,0.3277548382472666,0.3277548382472666,0.0,0.0,2,40,95.0,1,"hospital, LOOP_SEATTLE_D, M_DENSE_D"
+LOOP_SEATTLE_D,cosine,5,1,0.8590071769452995,0.8590071769452995,0.0,0.0,3,40,92.5,1,"M_DENSE_D, hospital, us_births_D, restaurant, bitbrains_rnd_H"
+M_DENSE_D,cosine,5,1,0.616951694749025,0.616951694749025,0.0,0.0,3,40,92.5,1,"LOOP_SEATTLE_D, hospital, us_births_D, bitbrains_rnd_H, SZ_TAXI_H"
+SZ_TAXI_H,cosine,5,1,0.5562537187884595,0.5562537187884595,0.0,0.0,4,40,90.0,1,"ett2_H, M_DENSE_D, m4_hourly, bitbrains_rnd_H, LOOP_SEATTLE_D"
+bitbrains_rnd_H,cosine,5,0,8.9963622447083,9.038053029687095,0.04169078497879575,0.46341825556566996,4,40,90.0,1,"restaurant, hierarchical_sales_D, electricity_W, car_parts_with_missing, bizitobs_l2c_H"
+bizitobs_l2c_H,cosine,5,0,0.4234477090342717,0.4573403250314106,0.033892615997138886,8.00396726066495,4,40,90.0,1,"car_parts_with_missing, hierarchical_sales_D, covid_deaths, solar_H, bitbrains_rnd_H"
+car_parts_with_missing,cosine,5,1,0.8807705198239151,0.8807705198239151,0.0,0.0,5,40,87.5,1,"hierarchical_sales_D, bizitobs_l2c_H, bitbrains_rnd_H, kdd_cup_2018_with_missing_H, saugeenday_D"
+covid_deaths,cosine,5,1,31.85938187131436,31.85938187131436,0.0,0.0,5,40,87.5,1,"us_births_D, hospital, bizitobs_l2c_H, bitbrains_rnd_H, m4_hourly"
+electricity_W,cosine,5,0,1.4049465428732797,1.405037403175949,9.086030266924894e-05,0.00646717151838596,2,40,95.0,1,"restaurant, bitbrains_rnd_H, kdd_cup_2018_with_missing_H, LOOP_SEATTLE_D, M_DENSE_D"
+ett2_H,cosine,5,0,0.7341035891512168,0.7358201245574248,0.0017165354062080862,0.23382740958844433,3,40,92.5,1,"jena_weather_H, SZ_TAXI_H, solar_H, kdd_cup_2018_with_missing_H, saugeenday_D"
+hierarchical_sales_D,cosine,5,1,0.7352586172648695,0.7352586172648695,0.0,0.0,5,40,87.5,1,"car_parts_with_missing, bizitobs_l2c_H, bitbrains_rnd_H, saugeenday_D, kdd_cup_2018_with_missing_H"
+hospital,cosine,5,0,0.7570222011724395,0.7587906231844421,0.0017684220120026684,0.2336023975603122,2,40,95.0,1,"LOOP_SEATTLE_D, M_DENSE_D, us_births_D, covid_deaths, m4_hourly"
+jena_weather_H,cosine,5,1,0.5194578944514655,0.5194578944514655,0.0,0.0,5,40,87.5,1,"m4_hourly, solar_H, ett2_H, SZ_TAXI_H, bizitobs_l2c_H"
+kdd_cup_2018_with_missing_H,cosine,5,1,0.9447087964956724,0.9447087964956724,0.0,0.0,5,40,87.5,1,"saugeenday_D, ett2_H, car_parts_with_missing, electricity_W, restaurant"
+m4_hourly,cosine,5,0,0.6830233369861235,0.6937645311231929,0.01074119413706942,1.5725954817979582,4,40,90.0,1,"jena_weather_H, solar_H, hospital, SZ_TAXI_H, ett2_H"
+restaurant,cosine,5,1,0.6823349583335291,0.6823349583335291,0.0,0.0,3,40,92.5,1,"electricity_W, bitbrains_rnd_H, LOOP_SEATTLE_D, M_DENSE_D, kdd_cup_2018_with_missing_H"
+saugeenday_D,cosine,5,0,2.939666607047825,3.023795774585367,0.0841291675375424,2.8618608428535217,4,40,90.0,1,"kdd_cup_2018_with_missing_H, ett2_H, solar_H, car_parts_with_missing, jena_weather_H"
+solar_H,cosine,5,0,0.8244073583239536,0.8455352930023836,0.021127934678429994,2.562802777668525,4,40,90.0,1,"jena_weather_H, ett2_H, bizitobs_l2c_H, m4_hourly, SZ_TAXI_H"
+us_births_D,cosine,5,1,0.3277548382472666,0.3277548382472666,0.0,0.0,3,40,92.5,1,"hospital, LOOP_SEATTLE_D, M_DENSE_D, covid_deaths, m4_hourly"
+LOOP_SEATTLE_D,cosine,10,1,0.8590071769452995,0.8590071769452995,0.0,0.0,5,40,87.5,1,"M_DENSE_D, hospital, us_births_D, restaurant, bitbrains_rnd_H, SZ_TAXI_H, electricity_W, m4_hourly, covid_deaths, jena_weather_H"
+M_DENSE_D,cosine,10,1,0.616951694749025,0.616951694749025,0.0,0.0,6,40,85.0,1,"LOOP_SEATTLE_D, hospital, us_births_D, bitbrains_rnd_H, SZ_TAXI_H, restaurant, electricity_W, m4_hourly, covid_deaths, hierarchical_sales_D"
+SZ_TAXI_H,cosine,10,1,0.5562537187884595,0.5562537187884595,0.0,0.0,7,40,82.5,1,"ett2_H, M_DENSE_D, m4_hourly, bitbrains_rnd_H, LOOP_SEATTLE_D, jena_weather_H, kdd_cup_2018_with_missing_H, solar_H, bizitobs_l2c_H, electricity_W"
+bitbrains_rnd_H,cosine,10,0,8.9963622447083,8.997276570270243,0.0009143255619434854,0.010163280858119022,5,40,87.5,1,"restaurant, hierarchical_sales_D, electricity_W, car_parts_with_missing, bizitobs_l2c_H, M_DENSE_D, LOOP_SEATTLE_D, hospital, SZ_TAXI_H, covid_deaths"
+bizitobs_l2c_H,cosine,10,0,0.4234477090342717,0.454573079742105,0.031125370707833278,7.350463833850651,7,40,82.5,1,"car_parts_with_missing, hierarchical_sales_D, covid_deaths, solar_H, bitbrains_rnd_H, m4_hourly, jena_weather_H, saugeenday_D, SZ_TAXI_H, hospital"
+car_parts_with_missing,cosine,10,1,0.8807705198239151,0.8807705198239151,0.0,0.0,7,40,82.5,1,"hierarchical_sales_D, bizitobs_l2c_H, bitbrains_rnd_H, kdd_cup_2018_with_missing_H, saugeenday_D, restaurant, solar_H, covid_deaths, SZ_TAXI_H, ett2_H"
+covid_deaths,cosine,10,1,31.85938187131436,31.85938187131436,0.0,0.0,7,40,82.5,1,"us_births_D, hospital, bizitobs_l2c_H, bitbrains_rnd_H, m4_hourly, restaurant, hierarchical_sales_D, jena_weather_H, solar_H, LOOP_SEATTLE_D"
+electricity_W,cosine,10,0,1.4049465428732797,1.405037403175949,9.086030266924894e-05,0.00646717151838596,4,40,90.0,1,"restaurant, bitbrains_rnd_H, kdd_cup_2018_with_missing_H, LOOP_SEATTLE_D, M_DENSE_D, hospital, us_births_D, SZ_TAXI_H, hierarchical_sales_D, covid_deaths"
+ett2_H,cosine,10,0,0.7341035891512168,0.7358201245574248,0.0017165354062080862,0.23382740958844433,6,40,85.0,1,"jena_weather_H, SZ_TAXI_H, solar_H, kdd_cup_2018_with_missing_H, saugeenday_D, m4_hourly, bizitobs_l2c_H, M_DENSE_D, electricity_W, LOOP_SEATTLE_D"
+hierarchical_sales_D,cosine,10,1,0.7352586172648695,0.7352586172648695,0.0,0.0,5,40,87.5,1,"car_parts_with_missing, bizitobs_l2c_H, bitbrains_rnd_H, saugeenday_D, kdd_cup_2018_with_missing_H, restaurant, covid_deaths, M_DENSE_D, SZ_TAXI_H, LOOP_SEATTLE_D"
+hospital,cosine,10,0,0.7570222011724395,0.7578869038002128,0.0008647026277733838,0.11422420986256071,5,40,87.5,1,"LOOP_SEATTLE_D, M_DENSE_D, us_births_D, covid_deaths, m4_hourly, bitbrains_rnd_H, restaurant, electricity_W, jena_weather_H, bizitobs_l2c_H"
+jena_weather_H,cosine,10,1,0.5194578944514655,0.5194578944514655,0.0,0.0,7,40,82.5,1,"m4_hourly, solar_H, ett2_H, SZ_TAXI_H, bizitobs_l2c_H, hospital, kdd_cup_2018_with_missing_H, us_births_D, saugeenday_D, covid_deaths"
+kdd_cup_2018_with_missing_H,cosine,10,1,0.9447087964956724,0.9447087964956724,0.0,0.0,7,40,82.5,1,"saugeenday_D, ett2_H, car_parts_with_missing, electricity_W, restaurant, hierarchical_sales_D, bitbrains_rnd_H, solar_H, SZ_TAXI_H, jena_weather_H"
+m4_hourly,cosine,10,0,0.6830233369861235,0.6937645311231929,0.01074119413706942,1.5725954817979582,6,40,85.0,1,"jena_weather_H, solar_H, hospital, SZ_TAXI_H, ett2_H, bizitobs_l2c_H, LOOP_SEATTLE_D, us_births_D, M_DENSE_D, bitbrains_rnd_H"
+restaurant,cosine,10,1,0.6823349583335291,0.6823349583335291,0.0,0.0,5,40,87.5,1,"electricity_W, bitbrains_rnd_H, LOOP_SEATTLE_D, M_DENSE_D, kdd_cup_2018_with_missing_H, hospital, hierarchical_sales_D, us_births_D, covid_deaths, car_parts_with_missing"
+saugeenday_D,cosine,10,0,2.939666607047825,2.9681249803938883,0.028458373346063492,0.9680816619760484,6,40,85.0,1,"kdd_cup_2018_with_missing_H, ett2_H, solar_H, car_parts_with_missing, jena_weather_H, hierarchical_sales_D, us_births_D, bizitobs_l2c_H, covid_deaths, electricity_W"
+solar_H,cosine,10,0,0.8244073583239536,0.8455352930023836,0.021127934678429994,2.562802777668525,6,40,85.0,1,"jena_weather_H, ett2_H, bizitobs_l2c_H, m4_hourly, SZ_TAXI_H, kdd_cup_2018_with_missing_H, saugeenday_D, covid_deaths, car_parts_with_missing, hierarchical_sales_D"
+us_births_D,cosine,10,1,0.3277548382472666,0.3277548382472666,0.0,0.0,6,40,85.0,1,"hospital, LOOP_SEATTLE_D, M_DENSE_D, covid_deaths, m4_hourly, restaurant, electricity_W, jena_weather_H, saugeenday_D, bitbrains_rnd_H"
