@@ -4,7 +4,7 @@ This branch tests whether Chronos-2, TimesFM 3.0 and Toto 2.0 make better foreca
 
 **Pilot finding.** Stacking reduced aggregate relative CRPS by **0.66% against the median** and **0.58% against the mean** on four daily datasets. It beat both on three datasets and lost on US births. Both 95% intervals include zero. Keep the median as the reference while testing more datasets.
 
-[Detailed results and limitations](results/stacking/pilot/README.md) · [Learned weights and replay specifications](results/stacking/pilot/fits.json) · [Implementation](bench/stacking.py) · [Tests](tests/test_stacking.py)
+[Visual summary](results/stacking/pilot/overview.html) · [Detailed results and limitations](results/stacking/pilot/README.md) · [Learned weights and replay specifications](results/stacking/pilot/fits.json) · [Implementation](bench/stacking.py) · [Tests](tests/test_stacking.py)
 
 ## What the model learns
 
