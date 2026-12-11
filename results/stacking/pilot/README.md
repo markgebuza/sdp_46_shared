@@ -1,6 +1,6 @@
 # Four-dataset stacking pilot
 
-December 11, 2026 · [Visual summary](overview.html) · [PDF summary](../../../output/pdf/stacking-pilot-summary.pdf) · [How to reproduce](../../../README.md) · [All scores](per_dataset.csv) · [Paired comparisons](summary.csv) · [Replayable fits](fits.json)
+December 11, 2026 · [Visual summary](overview.html) · [PDF summary](../../../output/pdf/stacking-pilot-summary.pdf) · [How to reproduce](../../../docs/stacking.md) · [All scores](per_dataset.csv) · [Paired comparisons](summary.csv) · [Replayable fits](fits.json)
 
 **Decision.** Keep the median as a reference and test the stack on a broader panel before adopting it. The stack improved the aggregated score, but on US births it gave almost two thirds of the weight to Toto and lost to both simple combinations. A better historical fit can fail to transfer.
 
