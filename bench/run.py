@@ -56,14 +56,14 @@ def load_specs(paths: list[str]) -> list:
     return specs
 
 
-def main():
+def main(argv: list[str] | None = None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--models", nargs="+", default=list(MODELS))
     parser.add_argument("--presets", nargs="*", default=None, help="default: all presets, unless --spec is given")
     parser.add_argument("--spec", nargs="+", default=[], help="JSON files with one spec or a list of specs")
     parser.add_argument("--datasets", nargs="+", default=dataset_names())
     parser.add_argument("--threads", type=int, default=12)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     warnings.filterwarnings("ignore")
     torch.set_num_threads(args.threads)
 

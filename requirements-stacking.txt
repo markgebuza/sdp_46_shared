@@ -1,0 +1,17 @@
+# Python 3.12, CPU pilot. Install the appropriate PyTorch build first on GPU hosts.
+numpy==2.5.4
+pandas==2.3.3
+scipy==1.18.1
+pyarrow==26.0.1
+gluonts==0.17.0
+matplotlib==3.11.2
+torch==2.15.0
+pytest==9.2.0
+
+# Generating the three caches with bench.run
+chronos-forecasting==2.3.2
+transformers==5.27.1
+accelerate==1.16.0
+timesfm==3.0.2
+toto-2==2.0.0
+huggingface-hub==2.4.0
